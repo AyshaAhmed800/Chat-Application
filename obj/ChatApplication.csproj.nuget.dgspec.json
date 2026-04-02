@@ -1,0 +1,144 @@
+{
+  "format": 1,
+  "restore": {
+    "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\ChatApplication.csproj": {}
+  },
+  "projects": {
+    "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\ChatApplication.csproj": {
+      "version": "1.0.204.1026",
+      "restore": {
+        "projectUniqueName": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\ChatApplication.csproj",
+        "projectName": "ChatApplication",
+        "projectPath": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\ChatApplication.csproj",
+        "packagesPath": "C:\\Users\\HP\\.nuget\\packages\\",
+        "outputPath": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\HP\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "C:\\Program Files\\dotnet\\library-packs": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "10.0.100"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "dependencies": {
+            "ActiproSoftware.Controls.Avalonia.Bars.Mvvm": {
+              "target": "Package",
+              "version": "[25.2.2, )"
+            },
+            "ActiproSoftware.Controls.Avalonia.Pro": {
+              "target": "Package",
+              "version": "[25.2.2, )"
+            },
+            "ActiproSoftware.Controls.Avalonia.Themes.ColorPicker": {
+              "target": "Package",
+              "version": "[25.2.2, )"
+            },
+            "ActiproSoftware.Controls.Avalonia.Themes.DataGrid": {
+              "target": "Package",
+              "version": "[25.2.2, )"
+            },
+            "Avalonia": {
+              "target": "Package",
+              "version": "[11.3.12, )"
+            },
+            "Avalonia.Controls.DataGrid": {
+              "target": "Package",
+              "version": "[11.3.12, )"
+            },
+            "Avalonia.Desktop": {
+              "target": "Package",
+              "version": "[11.3.12, )"
+            },
+            "Avalonia.Fonts.Inter": {
+              "target": "Package",
+              "version": "[11.3.12, )"
+            },
+            "Avalonia.ReactiveUI": {
+              "target": "Package",
+              "version": "[11.3.8, )"
+            },
+            "Avalonia.Themes.Fluent": {
+              "target": "Package",
+              "version": "[11.3.12, )"
+            },
+            "Lib.Harmony": {
+              "target": "Package",
+              "version": "[2.4.2, )"
+            },
+            "NetCoreServer": {
+              "target": "Package",
+              "version": "[8.0.7, )"
+            },
+            "Newtonsoft.Json": {
+              "target": "Package",
+              "version": "[13.0.4, )"
+            },
+            "OpenSSL.NativeRuntime.NET": {
+              "target": "Package",
+              "version": "[1.0.21.1, )"
+            },
+            "Proto.Actor": {
+              "target": "Package",
+              "version": "[1.8.0, )"
+            },
+            "Salaros.ConfigParser": {
+              "target": "Package",
+              "version": "[0.3.8, )"
+            },
+            "sqlite-net-pcl": {
+              "target": "Package",
+              "version": "[1.10.196-beta, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.103/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}
