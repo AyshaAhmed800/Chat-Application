@@ -10,16 +10,6 @@
 - [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
 
 ---
-
-## Installation & Run
-
-```bash
-git clone <your-repo-link>
-cd ChatApplication
-dotnet restore
-dotnet run
----
-
 📖 Usage
 🧩 Steps:
 Select protocol (UDP / TCP / ProtoActor)
@@ -51,3 +41,11 @@ For real communication, ensure both devices are on the same network and using co
 ✍️ Typing indicators
 🎞️ Message animations
 🔐 Authentication system
+## Installation & Run
+
+```bash
+git clone <your-repo-link>
+cd ChatApplication
+dotnet restore
+dotnet run
+---
