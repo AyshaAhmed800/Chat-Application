@@ -1,18 +1,15 @@
-<Application
-    xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
-   
-    x:Class="ChatApplication.App"
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
+             x:Class="ChatApplication.App"
+             RequestedThemeVariant="Default">
 
-    RequestedThemeVariant="Default">
+	<Application.Styles>
+		<!-- Fluent theme MUST be first (before Actipro) -->
+		<FluentTheme />
 
-  
-    <Application.Styles>
-        <actipro:ModernTheme Includes="Pro" />
-        <FluentTheme />
-        <actipro:ModernTheme Includes="NativeColorPicker, NativeDataGrid" />
-      
-    </Application.Styles>
+		<!-- Then Actipro themes -->
+		<actipro:ModernTheme Includes="Pro, NativeColorPicker, NativeDataGrid" />
+	</Application.Styles>
 
 </Application>

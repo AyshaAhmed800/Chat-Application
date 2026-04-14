@@ -26,8 +26,13 @@ public sealed class IniConfigService //Sealed Classes are those classes Which ca
         EnsureValue("Network", "RemoteIp", "127.0.0.1");
         EnsureValue("Network", "RemotePort", "9001");
         EnsureValue("App", "InstanceId", "InstanceA");
-        EnsureValue(InstancesSection, "Names", "InstanceA");
+        // Default to five instances (A..E)
+        EnsureValue(InstancesSection, "Names", "InstanceA, InstanceB, InstanceC, InstanceD, InstanceE");
         EnsureInstanceSection("InstanceA");
+        EnsureInstanceSection("InstanceB");
+        EnsureInstanceSection("InstanceC");
+        EnsureInstanceSection("InstanceD");
+        EnsureInstanceSection("InstanceE");
     }
 
     private void EnsureValue(string section, string key, string defaultValue)
@@ -101,16 +106,13 @@ public sealed class IniConfigService //Sealed Classes are those classes Which ca
         var names = new List<string>();
         foreach (var instance in instances)
         {
-            var name = string.IsNullOrWhiteSpace(instance.Name) ? "Instance" : instance.Name.Trim();
-            names.Add(name);
-            EnsureInstanceSection(name);
-            config.SetValue(name, "LocalIp", instance.LocalIp);
-            config.SetValue(name, "LocalPort", instance.LocalPort);
-            config.SetValue(name, "RemoteIp", instance.RemoteIp);
-            config.SetValue(name, "RemotePort", instance.RemotePort);
+            names.Add(instance.Name);
+            config.SetValue(instance.Name, "LocalIp", instance.LocalIp);
+            config.SetValue(instance.Name, "LocalPort", instance.LocalPort);
+            config.SetValue(instance.Name, "RemoteIp", instance.RemoteIp);
+            config.SetValue(instance.Name, "RemotePort", instance.RemotePort);
         }
-
-        config.SetValue(InstancesSection, "Names", string.Join(", ", names));
+        config.SetValue("Instances", "Names", string.Join(", ", names));
         config.Save();
     }
 

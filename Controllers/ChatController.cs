@@ -1,29 +1,37 @@
-using Avalonia.Threading;
+﻿using Avalonia.Threading;
 using ChatApplication.Common;
+using ChatApplication.Models;
 using ChatApplication.Network;
 using ChatApplication.Views;
+using NetMQ;
+using Newtonsoft.Json;
 using System;
 using System.Collections.ObjectModel;
-
+using System.Net;
+using System.Threading.Tasks;
+using ChatApplication.Converters;
 namespace ChatApplication.Controllers;
 
 public sealed class ChatController
 {
+    private bool _isGroupChatSending = false;
     private ChatViewModel? _viewModel;
-    public void SetViewModel(ChatViewModel vm)
-    {
-        _viewModel = vm;
-    }
+    public void SetViewModel(ChatViewModel vm) => _viewModel = vm;
+
     private readonly ObservableCollection<ChatMessage> _messages;
     private readonly ObservableCollection<string> _debugLines;
     private readonly ObservableCollection<InstanceConfig> _instances;
     private readonly Action<string> _setConnectionStatus;
+    private readonly DatabaseHelper _database;
+
 
     private readonly IniConfigService _config;
     private UdpMessagingService? _udpService;
     private TcpMessagingService? _tcpService;
     private bool _isServerRunning;
     private ProtoActorService? _protoService;
+    private ZmqMessagingService? _zmqService;
+    private WebSocketMessagingService? _webSocketService;
     public InstanceConfig? SelectedInstance { get; set; }
 
     public ChatController(
@@ -38,6 +46,9 @@ public sealed class ChatController
         _instances = instances;
         _setConnectionStatus = setConnectionStatus;
         LoadConfig();
+        _database = new DatabaseHelper();
+        _database.CreateChatMessagesTable();
+        LoadMessagesFromDatabase();
     }
 
     public void StopServerIfRunning()
@@ -45,7 +56,7 @@ public sealed class ChatController
         if (_isServerRunning) StopServer();
     }
 
-    public void StartServer(string protocol)
+    public async void StartServer(string protocol)
     {
         if (SelectedInstance == null) { AddDebug("No instance selected."); return; }
 
@@ -61,8 +72,9 @@ public sealed class ChatController
             _udpService = new UdpMessagingService(
                 SelectedInstance.LocalIp, localPort,
                 SelectedInstance.RemoteIp, remotePort);
-            _udpService.MessageReceived += OnMessageReceived;
             _udpService.Debug += msg => Dispatcher.UIThread.Post(() => AddDebug(msg));
+            _udpService.SilentOpsReceived += (ops, ep) => OnSilentOpsReceived(ops, ep);
+            _udpService.PilotReceiptReceived += ops => Dispatcher.UIThread.Post(() => OnPilotReceiptReceived(ops));
             _udpService.StartServer();
         }
         else if (protocol == "TCP")
@@ -70,27 +82,38 @@ public sealed class ChatController
             _tcpService = new TcpMessagingService(
                 SelectedInstance.LocalIp, localPort,
                 SelectedInstance.RemoteIp, remotePort);
-            _tcpService.MessageReceived += OnMessageReceived;
             _tcpService.Debug += msg => Dispatcher.UIThread.Post(() => AddDebug(msg));
             _tcpService.StartServer();
         }
         else if (protocol == "ProtoActor")
         {
             _protoService = new ProtoActorService();
-
-            _protoService.MessageReceived += (msg) =>
-                OnMessageReceived(msg, "ProtoActor");
-
             _protoService.Start();
-
             _isServerRunning = true;
-            _setConnectionStatus("ProtoActor running");
 
-            AddDebug("ProtoActor started.");
+
+        }
+        else if (protocol == "zMQ")
+        {
+            _zmqService = new ZmqMessagingService(
+                SelectedInstance.LocalIp, localPort,
+                SelectedInstance.RemoteIp, remotePort);
+            _zmqService.Debug += msg => Dispatcher.UIThread.Post(() => AddDebug(msg));
+            _zmqService.SilentOpsReceived += (ops, ep) => OnSilentOpsReceived(ops, ep);
+            _zmqService.PilotReceiptReceived += ops => Dispatcher.UIThread.Post(() => OnPilotReceiptReceived(ops));
+            _zmqService.StartServer();
+        }
+        else if (protocol == "WebSocket")
+        {
+            _webSocketService = new WebSocketMessagingService();
+            _webSocketService.Debug += msg => Dispatcher.UIThread.Post(() => AddDebug(msg));
+            _webSocketService.SilentOpsReceived += ops => Dispatcher.UIThread.Post(() => OnSilentOpsReceivedWebSocket(ops));  // ← Calls the method
+            _webSocketService.PilotReceiptReceived += ops => Dispatcher.UIThread.Post(() => OnPilotReceiptReceived(ops));
+            _ = _webSocketService.StartServer();
         }
         _isServerRunning = true;
-        _setConnectionStatus($"Listening on {SelectedInstance.LocalIp}:{SelectedInstance.LocalPort} ({protocol})");
-        AddDebug($"{protocol} server started.");
+      
+        _setConnectionStatus($"Online");
     }
 
     public void StopServer()
@@ -98,6 +121,8 @@ public sealed class ChatController
         _udpService?.StopServer();
         _tcpService?.StopServer();
         _protoService?.Stop();
+        _zmqService?.StopServer();
+        _webSocketService?.StopServer();
         _isServerRunning = false;
         _setConnectionStatus("Not connected");
         AddDebug("Server stopped.");
@@ -125,62 +150,300 @@ public sealed class ChatController
         }
     }
 
-    public void SendMessage(string protocol, string text, string remote)
+    public async void SendMessage(string text, string remote, bool pilotRequest = false)
     {
-        if (protocol == "UDP" && _udpService != null)
+        // GROUP CHAT - Send to ALL instances
+        if (SelectedInstance == null && !_isGroupChatSending)
         {
-            _udpService.Send(text);
+            _isGroupChatSending = true;
+
+            foreach (var instance in _instances)
+            {
+                var msgId = Guid.NewGuid().ToString();
+                var newOps = new SilentOps
+                {
+                    ID = msgId,
+                    Name = instance.Name,
+                    IsSent = true,
+                    IsReceivedByMachine = false,
+                    IsReadByPilot = false,
+                    PilotReceiptRequest = pilotRequest ? 1 : 0,
+                    PilotReceiptResponse = null,
+                    Text = text
+                };
+
+                var newJson = JsonConvert.SerializeObject(newOps);
+                string newProtocol = SelectOptimalProtocol(text);
+
+                if (newProtocol == "UDP" && _udpService != null)
+                    _udpService.Send(newJson);
+                else if (newProtocol == "TCP" && _tcpService != null)
+                    _tcpService.Send(newJson);
+                else if (newProtocol == "ProtoActor" && _protoService != null)
+                    _protoService.Send(newJson);
+                else if (newProtocol == "zMQ" && _zmqService != null)
+                    _zmqService.Send(newJson);
+                else if (newProtocol == "WebSocket" && _webSocketService != null)
+                    await _webSocketService.Send(newJson);
+            }
+
+            _isGroupChatSending = false;
+
+            // Create ONE local bubble for Group Chat (not in loop!)
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (_viewModel == null) return;
+
+                string name = "GroupChat";
+
+                if (!_viewModel.Chats.ContainsKey(name))
+                    _viewModel.Chats[name] = new ObservableCollection<ChatMessage>();
+
+                var chatMessage = new ChatMessage
+                {
+                    Text = text,
+                    TimeStamp = DateTime.Now,
+                    IsOwn = true,
+                    Remote = "All Instances",
+                    MessageId = Guid.NewGuid().ToString(),
+                    Status = ChatMessage.MessageStatus.Sent,
+                    sTTN = DateTime.Now.ToString("HH:mm:ss.fff"),
+                };
+
+                chatMessage.Metadata.UpdateMachineReceipt(MachineReceipt.SingleTick);
+                _viewModel.Chats[name].Add(chatMessage);
+                _database.SaveChatMessage(chatMessage);
+            });
+
+            return;  // ← NOW return after creating ONE bubble
         }
-        else if (protocol == "TCP" && _tcpService != null)
+
+        // NORMAL SINGLE INSTANCE SEND (existing code)
+        var messageId = Guid.NewGuid().ToString();
+        var ops = new SilentOps
         {
-            _tcpService.Send(text);
+            ID = messageId,
+            Name = SelectedInstance?.Name ?? "InstanceA",
+            IsSent = true,
+            IsReceivedByMachine = false,
+            IsReadByPilot = false,
+            PilotReceiptRequest = pilotRequest ? 1 : 0,
+            PilotReceiptResponse = null,
+            Text = text
+        };
+
+        var json = JsonConvert.SerializeObject(ops);
+        string protocol = SelectOptimalProtocol(text);
+        AddDebug($"Auto-selected protocol: {protocol} for message: {text.Substring(0, Math.Min(30, text.Length))}...");
+
+        if (protocol == "UDP")
+        {
+            if (_udpService == null) { AddDebug("UDP service not started"); return; }
+            _udpService.Send(json);
         }
-        else if (protocol == "ProtoActor" && _protoService != null)   // ✅ ADD
+        else if (protocol == "TCP")
         {
-            _protoService.Send(text);
+            if (_tcpService == null) { AddDebug("TCP service not started"); return; }
+            _tcpService.Send(json);
         }
-        else
+        else if (protocol == "ProtoActor")
         {
-            AddDebug("No active service. Press Start Server first.");
-            return;
+            if (_protoService == null) { AddDebug("ProtoActor not started"); return; }
+            _protoService.Send(json);
+        }
+        else if (protocol == "zMQ")
+        {
+            if (_zmqService == null) { AddDebug("zMQ service not started"); return; }
+            _zmqService.Send(json);
+        }
+        else if (protocol == "WebSocket")
+        {
+            if (_webSocketService == null) { AddDebug("WebSocket not started"); return; }
+            await _webSocketService.Send(json);
         }
 
         Dispatcher.UIThread.Post(() =>
         {
-            if (_viewModel == null || SelectedInstance == null) return;
+            if (_viewModel == null) return;
 
-            string name = SelectedInstance.Name;
+            string name = SelectedInstance?.Name ?? "Unknown";
 
             if (!_viewModel.Chats.ContainsKey(name))
                 _viewModel.Chats[name] = new ObservableCollection<ChatMessage>();
 
-            _viewModel.Chats[name].Add(new ChatMessage
+            var chatMessage = new ChatMessage
             {
                 Text = text,
                 TimeStamp = DateTime.Now,
-                IsOwn = true
-            });
+                IsOwn = true,
+                Remote = remote,
+                MessageId = messageId,
+                Status = ChatMessage.MessageStatus.Sent,
+                sTTN = DateTime.Now.ToString("HH:mm:ss.fff"),
+            };
+
+            chatMessage.Metadata.ID = messageId;
+            chatMessage.Metadata.Name = ops.Name;
+            chatMessage.Metadata.PilotReceiptRequest = ops.PilotReceiptRequest == 1;
+            chatMessage.Metadata.UpdateMachineReceipt(MachineReceipt.SingleTick);
+
+            _viewModel.Chats[name].Add(chatMessage);
+            _database.SaveChatMessage(chatMessage);
+
+            if (protocol == "UDP" && _udpService != null)
+            {
+                chatMessage.Metadata.StartUdpAckTimeout(() =>
+                {
+                    try { _udpService.Send(json); }
+                    catch { }
+                });
+            }
         });
     }
+    private string SelectOptimalProtocol(string text)
+    {
+        // WebSockets for real-time/live updates
+        if (text.Contains("LIVE") || text.Contains("REALTIME") || text.Contains("STREAM"))
+            return "WebSocket";
 
-    private void OnMessageReceived(string message, string remote)
+        // zMQ for multi-receiver distribution
+        if (text.Contains("BROADCAST") || text.Contains("@all") || text.Contains("EVERYONE"))
+            return "zMQ";
+
+        // ProtoActor for emergency/high priority
+        if (text.Contains("URGENT") || text.Contains("EMERGENCY") || text.Contains("MAYDAY"))
+            return "ProtoActor";
+
+        // TCP for large, reliable delivery
+        if (text.Length > 1000)
+            return "TCP";
+
+        // UDP default for fast, normal messages
+        return "UDP";
+    }
+    public void SendPilotResponse(string protocol, ChatMessage message, int response)
+    {
+        if (message == null) return;
+
+        var ops = new SilentOps
+        {
+            ID = message.MessageId, 
+            Name = SelectedInstance?.Name ?? "InstanceA",
+            IsSent = true,
+            IsReceivedByMachine = true,  
+            IsReadByPilot = response == 1,
+            PilotReceiptRequest = message.Metadata.PilotReceiptRequest ? 1 : 0, 
+            PilotReceiptResponse = response,
+            sTTN = DateTime.Now.ToString("HH:mm:ss.fff")
+        };
+
+        var json = JsonConvert.SerializeObject(ops);
+
+        if (protocol == "UDP")
+        {
+            if (_udpService != null) _udpService.Send(json);
+            else AddDebug("UDP service not started");
+        }
+        else if (protocol == "TCP")
+        {
+            if (_tcpService != null) _tcpService.Send(json);
+            else AddDebug("TCP service not started");
+        }
+        else if (protocol == "ProtoActor")
+        {
+            if (_protoService != null) _protoService.Send(json);
+            else AddDebug("ProtoActor not started");
+        }
+
+        // update local message state
+        message.Metadata.UpdatePilotReceipt(response == 1);
+    }
+    private void OnSilentOpsReceivedWebSocket(SilentOps ops)
+    {
+        var fakeEndpoint = new IPEndPoint(IPAddress.Parse("127.0.0.1"), 9006);
+        OnSilentOpsReceived(ops, fakeEndpoint);
+    }
+    private void OnSilentOpsReceived(SilentOps ops, IPEndPoint from)
     {
         Dispatcher.UIThread.Post(() =>
         {
             if (_viewModel == null) return;
 
-            string senderName = remote.Contains("9000") ? "Muizz" : "Aysha";
+            var name = ops.Name;
+            if (string.IsNullOrWhiteSpace(name))
+                name = $"Instance_{from.Port}";
 
-            if (!_viewModel.Chats.ContainsKey(senderName))
-                _viewModel.Chats[senderName] = new ObservableCollection<ChatMessage>();
+            if (!_viewModel.Chats.ContainsKey(name))
+                _viewModel.Chats[name] = new ObservableCollection<ChatMessage>();
 
-            _viewModel.Chats[senderName].Add(new ChatMessage
+            var chat = _viewModel.Chats[name];
+
+            // Try to find existing message by ID to avoid duplicates
+            ChatMessage? msg = null;
+            foreach (var m in chat)
             {
-                Text = message,
-                TimeStamp = DateTime.Now,
-                IsOwn = false
-            });
+                if (m.MessageId == ops.ID) { msg = m; break; }
+            }
+
+            if (msg == null)
+            {
+                msg = new ChatMessage
+                {
+                    Text = ops.Text ?? "",
+                    TimeStamp = DateTime.Now,
+                    IsOwn = false,
+                    Remote = ops.Name,
+                    MessageId = ops.ID,
+                    dTTN = DateTime.Now.ToString("HH:mm:ss.fff")
+                };
+                chat.Add(msg);
+                _database.SaveChatMessage(msg);
+            }
+
+            // Update metadata and status
+            msg.Metadata.Name = ops.Name;
+            msg.Metadata.PilotReceiptRequest = ops.PilotReceiptRequest == 1;
+
+            if (ops.IsSent) msg.Metadata.UpdateMachineReceipt(MachineReceipt.SingleTick);
+            if (ops.IsReceivedByMachine) msg.Metadata.UpdateMachineReceipt(MachineReceipt.DoubleTick);
+            if (ops.IsReadByPilot) msg.Metadata.UpdateMachineReceipt(MachineReceipt.BlueTick);
+
+            if (ops.IsReadByPilot)
+                msg.Status = ChatMessage.MessageStatus.Read;
+            else if (ops.IsReceivedByMachine)
+                msg.Status = ChatMessage.MessageStatus.Delivered;
+
         });
+    }
+
+    private void OnPilotReceiptReceived(SilentOps ops)
+    {
+        if (_viewModel == null) return;
+
+        var name = !string.IsNullOrWhiteSpace(ops.Name) ? ops.Name : "Unknown";
+        if (!_viewModel.Chats.ContainsKey(name)) return;
+
+        var chat = _viewModel.Chats[name];
+        foreach (var m in chat)
+        {
+            if (m.MessageId == ops.ID)
+            {
+                if (ops.PilotReceiptResponse.HasValue)
+                {
+                    m.Metadata.UpdatePilotReceipt(ops.PilotReceiptResponse == 1);
+                }
+                break;
+            }
+        }
+    }
+
+    public void AutoStartServer()
+    {
+        // Auto-start server with UDP protocol on first instance
+        if (SelectedInstance != null && !_isServerRunning)
+        {
+            StartServer("UDP");  //Auto start with UDP as Default
+        }
     }
 
     private void LoadConfig()
@@ -196,4 +459,19 @@ public sealed class ChatController
 
     private static bool TryParsePort(string input, out int port)
         => int.TryParse(input, out port) && port > 0 && port <= 65535;
-}
+
+private void LoadMessagesFromDatabase()
+    {
+        if (_viewModel == null) return;
+
+        var savedMessages = _database.LoadChatMessages();
+        foreach (var msg in savedMessages)
+        {
+            string name = msg.Sender;
+            if (!_viewModel.Chats.ContainsKey(name))
+                _viewModel.Chats[name] = new ObservableCollection<ChatMessage>();
+            _viewModel.Chats[name].Add(msg);
+        }
+    }
+}     
+

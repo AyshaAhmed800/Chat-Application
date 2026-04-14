@@ -9,25 +9,48 @@ RemoteIp=127.0.0.1
 RemotePort=9001
 
 [App]
-InstanceId=Aysha
+InstanceId=InstanceA
 
 [Instances]
-Names=Muizz, Aysha
+Names=InstanceA, InstanceB, InstanceC, InstanceD, InstanceE, InstanceF, InstanceG
 
-[Muizz]
-LocalIp=127.0.0.1
-LocalPort=9000
-RemoteIp=127.0.0.1
-RemotePort=9001
-
-[Aysha]
-
-LocalIp=127.0.0.1
-LocalPort=9001
-RemoteIp=127.0.0.1
-RemotePort=9000
 [InstanceA]
 LocalIp=127.0.0.1
 LocalPort=9000
 RemoteIp=127.0.0.1
 RemotePort=9001
+
+[InstanceB]
+LocalIp=127.0.0.1
+LocalPort=9001
+RemoteIp=127.0.0.1
+RemotePort=9002
+
+
+[InstanceC]
+LocalIp=127.0.0.1
+LocalPort=9002
+RemoteIp=127.0.0.1
+RemotePort=9003
+
+[InstanceD]
+LocalIp=127.0.0.1
+LocalPort=9003
+RemoteIp=127.0.0.1
+RemotePort=9004
+
+[InstanceE]
+LocalIp=127.0.0.1
+LocalPort=9004
+RemoteIp=127.0.0.1
+RemotePort=9005
+[InstanceF]
+LocalIp=127.0.0.1
+LocalPort=9005
+RemoteIp=127.0.0.1
+RemotePort=9006
+[InstanceG]
+LocalIp=127.0.0.1
+LocalPort=9006
+RemoteIp=127.0.0.1
+RemotePort=9007

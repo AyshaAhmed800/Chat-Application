@@ -6,7 +6,7 @@ namespace ChatApplication.Common;
 public sealed class InstanceConfig
 {
     /// <summary>Unique instance name.</summary>
-    public string Name { get; set; } = "Muizz";
+    public string Name { get; set; } = "InstanceA";
     /// <summary>Local bind IP.</summary>
     public string LocalIp { get; set; } = "127.0.0.1";
     /// <summary>Local bind port.</summary>

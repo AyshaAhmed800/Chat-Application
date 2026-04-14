@@ -5,7 +5,7 @@
   },
   "projects": {
     "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\ChatApplication.csproj": {
-      "version": "1.0.204.1216",
+      "version": "1.0.1404.244",
       "restore": {
         "projectUniqueName": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\ChatApplication.csproj",
         "projectName": "ChatApplication",
@@ -95,9 +95,17 @@
               "target": "Package",
               "version": "[2.4.2, )"
             },
+            "Microsoft.Data.Sqlite": {
+              "target": "Package",
+              "version": "[10.0.5, )"
+            },
             "NetCoreServer": {
               "target": "Package",
               "version": "[8.0.7, )"
+            },
+            "NetMQ": {
+              "target": "Package",
+              "version": "[4.0.2.2, )"
             },
             "Newtonsoft.Json": {
               "target": "Package",
@@ -114,10 +122,6 @@
             "Salaros.ConfigParser": {
               "target": "Package",
               "version": "[0.3.8, )"
-            },
-            "sqlite-net-pcl": {
-              "target": "Package",
-              "version": "[1.10.196-beta, )"
             }
           },
           "imports": [

@@ -1,7 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-
+using Avalonia.Threading;
+using System;
 namespace ChatApplication.Views;
 
 public partial class ChatView : UserControl
@@ -13,17 +14,23 @@ public partial class ChatView : UserControl
         InitializeComponent();
         DataContext = viewModel;
 
-        // Auto-scroll when new messages are added
-        viewModel.Messages.CollectionChanged += (_, _) =>
+        viewModel.AutoStart();
+
+        // Subscribe to property changes for CurrentMessages
+        viewModel.PropertyChanged += (_, e) =>
         {
-            MessagesScrollViewer.ScrollToEnd();
+            if (e.PropertyName == nameof(ChatViewModel.CurrentMessages))
+            {
+                // Scroll to end when messages change
+                Dispatcher.UIThread.Post(() =>
+                {
+                    var scrollViewer = this.FindControl<ScrollViewer>("MessagesScrollViewer");
+                    scrollViewer?.ScrollToEnd();
+                });
+            }
         };
     }
 
-    private void StartServer_Click(object? sender, RoutedEventArgs e) => viewModel.StartServer();
-    private void StopServer_Click(object? sender, RoutedEventArgs e) => viewModel.StopServer();
-    private void Connect_Click(object? sender, RoutedEventArgs e) => viewModel.ConnectClient();
-    private void Disconnect_Click(object? sender, RoutedEventArgs e) => viewModel.DisconnectClient();
     private void Send_Click(object? sender, RoutedEventArgs e) => viewModel.SendMessage();
 
     private void MessageInput_KeyDown(object? sender, KeyEventArgs e)

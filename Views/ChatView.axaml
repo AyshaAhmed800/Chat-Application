@@ -1,178 +1,94 @@
-<UserControl
-    xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
-    mc:Ignorable="d" d:DesignWidth="940" d:DesignHeight="640"
-    x:Class="ChatApplication.Views.ChatView">
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
+             xmlns:converters="clr-namespace:ChatApplication.Converters"
+             mc:Ignorable="d" d:DesignWidth="940" d:DesignHeight="640"
+             x:Class="ChatApplication.Views.ChatView">
 
-    <Grid RowDefinitions="Auto,*,Auto"
-     Background="#A8CBB7" >
+	<UserControl.Resources>
+		<converters:MachineReceiptToTickConverter x:Key="TickConverter" />
+	</UserControl.Resources>
 
-        <!-- ── Header / Connection Controls ──────────────────────────── -->
-        <Border Grid.Row="0"
-                Classes="card"
-                Margin="10,10,10,4"
-                Padding="16,12">
-            <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+	<Grid RowDefinitions="Auto,*,Auto">
 
-                <!-- Left: Config + Status -->
-                <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+		<!-- Header / Connection Controls - Row 0 -->
+		<Border Grid.Row="0" Classes="card" Margin="10,10,10,4" Padding="16,12">
+			<Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+				<!-- Left: Status -->
+				<StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+					<StackPanel Spacing="4" VerticalAlignment="Center">
+						<TextBlock Text="STATUS" FontSize="10" FontWeight="SemiBold" Opacity="0.45" />
+						<StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+							<Ellipse Width="8" Height="8" Fill="#22C55E" VerticalAlignment="Center" />
+							<TextBlock Text="{Binding ConnectionStatus}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+						</StackPanel>
+					</StackPanel>
+				</StackPanel>
+			</Grid>
+		</Border>
 
-                    <!-- Protocol -->
-                    <StackPanel Spacing="4" Width="120" Margin="0,0,18,0">
-                        <TextBlock Text="PROTOCOL"
-                                   FontSize="10"
-                                   FontWeight="Bold"
-                                   Opacity="0.45" />
-                        <ComboBox Background="#A8CBB7" ItemsSource="{Binding Protocols}"
-                                  SelectedItem="{Binding SelectedProtocol}"
-                                  HorizontalAlignment="Stretch" />
-                    </StackPanel>
+		<!-- Messages area - Row 1 -->
+		<ScrollViewer Grid.Row="1" x:Name="MessagesScrollViewer" Margin="10,4" VerticalScrollBarVisibility="Auto">
+			<ItemsControl x:Name="MessagesItemsControl" ItemsSource="{Binding CurrentMessages}" Margin="0,4">
+				<ItemsControl.ItemTemplate>
+					<DataTemplate>
+						<Grid Margin="6,3">
+							<!-- Received bubble with ticks on left -->
+							<Grid HorizontalAlignment="Left" IsVisible="{Binding IsReceived}" ColumnDefinitions="Auto,*">
+								<!-- Ticks on left side -->
+								<StackPanel Grid.Column="0" Orientation="Vertical" Spacing="0" VerticalAlignment="Bottom" Margin="0,0,4,2">
+									<TextBlock Text="{Binding dTTN}" FontSize="8" Foreground="#888" />
+								</StackPanel>
+								<!-- Received bubble -->
+								<Border Grid.Column="1" MaxWidth="520" 
+										Background="#86a292" CornerRadius="4,16,16,16" Padding="14,10">
+									<StackPanel Spacing="4">
+										<TextBlock Text="{Binding Remote}" FontSize="10" FontWeight="SemiBold" Opacity="0.5" />
+										<TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="14" LineHeight="20" />
+									</StackPanel>
+								</Border>
+							</Grid>
 
+							<!-- Sent bubble with ticks on right -->
+							<Grid HorizontalAlignment="Right" IsVisible="{Binding IsSent}" ColumnDefinitions="*,Auto">
+								<!-- Sent bubble -->
+								<Border Grid.Column="0" MaxWidth="520" 
+										Background="#A8CBB7" CornerRadius="16,4,16,16" Padding="14,10">
+									<StackPanel Spacing="4">
+										<TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="14" LineHeight="20" />
+									</StackPanel>
+								</Border>
+								<!-- Ticks on right side -->
+								<StackPanel Grid.Column="1" Orientation="Vertical" Spacing="0" VerticalAlignment="Bottom" Margin="4,0,0,2">
+									<!-- Receipt Ticks -->
+									<TextBlock Text="✓" FontSize="12" Foreground="#666"
+											   IsVisible="{Binding Metadata.MessageReceipt, Converter={StaticResource TickConverter}, ConverterParameter='Single'}" />
+									<TextBlock Text="✓✓" FontSize="12" Foreground="#666"
+											   IsVisible="{Binding Metadata.MessageReceipt, Converter={StaticResource TickConverter}, ConverterParameter='Double'}" />
+									<TextBlock Text="🔵" FontSize="12"
+											   IsVisible="{Binding Metadata.MessageReceipt, Converter={StaticResource TickConverter}, ConverterParameter='Blue'}" />
+									<!-- Send Time -->
+									<TextBlock Text="{Binding sTTN}" FontSize="8" Foreground="#888" />
+								</StackPanel>
+							</Grid>
+						</Grid>
+					</DataTemplate>
+				</ItemsControl.ItemTemplate>
+			</ItemsControl>
+		</ScrollViewer>
 
-                    
-                    <!-- Divider -->
-                    <Rectangle Width="1" Height="36"
-                               Fill="{actipro:ThemeResource Container2BorderBrush}"
-                               VerticalAlignment="Center"
-                               Margin="0,0,18,0" />
-
-                    <!-- Status -->
-                    <StackPanel Spacing="4" VerticalAlignment="Center">
-                        <TextBlock Text="STATUS"
-                                   FontSize="10"
-                                   FontWeight="SemiBold"
-                                   Opacity="0.45" />
-                        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
-                            <Ellipse Width="8" Height="8"
-                                     Fill="#22C55E"
-                                     VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding ConnectionStatus}"
-                                       FontSize="13"
-                                       FontWeight="SemiBold"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
-                    </StackPanel>
-
-                </StackPanel>
-
-                <!-- Right: Action buttons -->
-                <StackPanel Grid.Column="1"
-                            Orientation="Horizontal"
-                            Spacing="6"
-                            VerticalAlignment="Center">
-                    <Button Content="Start"
-                            Classes="theme-solid accent"
-                            Click="StartServer_Click" />
-                    <Button Content="Stop"
-                            Classes="theme-outline"
-                            Click="StopServer_Click" />
-                    <Button Content="Connect"
-                            Classes="theme-solid accent"
-                            IsVisible="{Binding IsTcp}"
-                            Click="Connect_Click" />
-                    <Button Content="Disconnect"
-                            Classes="theme-outline"
-                            IsVisible="{Binding IsTcp}"
-                            Click="Disconnect_Click" />
-                </StackPanel>
-
-            </Grid>
-        </Border>
-
-        <!-- ── Messages area ──────────────────────────────────────────── -->
-        <ScrollViewer Grid.Row="1"
-                      x:Name="MessagesScrollViewer"
-                      Margin="10,4"
-                      VerticalScrollBarVisibility="Auto">
-            <ItemsControl  x:Name="MessagesItemsControl"
-                          ItemsSource="{Binding CurrentMessages}"
-                          Margin="0,4">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Grid Margin="6,3">
-
-                            <!-- Received bubble -->
-                            <Border HorizontalAlignment="Left"
-                                    MaxWidth="520"
-                                    IsVisible="{Binding IsReceived}"
-                                    Background="#DCEFE5"
-                                    BorderBrush="{actipro:ThemeResource Container2BorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="4,16,16,16"
-                                    Padding="14,10">
-                                <StackPanel Spacing="4">
-                                    <TextBlock Text="{Binding Remote}"
-                                               FontSize="10"
-                                               FontWeight="SemiBold"
-                                               Opacity="0.5" />
-                                    <TextBlock Text="{Binding Text}"
-                                               TextWrapping="Wrap"
-                                               FontSize="14"
-                                               LineHeight="20" />
-                                    <TextBlock Text="{Binding TimeStamp, StringFormat={}{0:HH:mm}}"
-                                               FontSize="10"
-                                               Opacity="0.45"
-                                               HorizontalAlignment="Right" />
-                                </StackPanel>
-                            </Border>
-
-                            <!-- Sent bubble -->
-                            <Border HorizontalAlignment="Right"
-                                    MaxWidth="520"
-                                    IsVisible="{Binding IsSent}"
-                                    Background="#A8CBB7"
-                                    CornerRadius="16,4,16,16"
-                                    Padding="14,10">
-                                <StackPanel Spacing="4">
-                                    <TextBlock Text="{Binding Text}"
-                                               TextWrapping="Wrap"
-                                               FontSize="14"
-                                               LineHeight="20"
-                                               Foreground="{DynamicResource ChatSentBubbleTextBrush}" />
-                                    <TextBlock Text="{Binding TimeStamp, StringFormat={}{0:HH:mm}}"
-                                               FontSize="10"
-                                               Opacity="0.65"
-                                               HorizontalAlignment="Right"
-                                               Foreground="{DynamicResource ChatSentBubbleTextBrush}" />
-                                </StackPanel>
-                            </Border>
-
-                        </Grid>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
-
-        <!-- ── Input Bar ──────────────────────────────────────────────── -->
-        <Border Grid.Row="2"
-                Classes="card"
-                Margin="10,4,10,10"
-                Padding="12,10">
-            <Grid ColumnDefinitions="*,10,Auto">
-                <TextBox Grid.Column="0"
-                         x:Name="MessageInput"
-                         Text="{Binding MessageText}"
+		<!-- Input Bar - Row 2 -->
+		<Border Grid.Row="2" Classes="card" Margin="10,4,10,10" Padding="12,10">
+			<Grid ColumnDefinitions="*,10,Auto">
+				<TextBox Grid.Column="0" x:Name="MessageInput" Text="{Binding MessageText}"
                          Watermark="Type a message and press Enter to send…"
-                         AcceptsReturn="False"
-                         VerticalContentAlignment="Center"
-                         KeyDown="MessageInput_KeyDown"
-                         Background="{StaticResource ReceivedBubble}"
-BorderBrush="{StaticResource DarkSage}"
-CornerRadius="10"
-Padding="10"/>
-                <Button Grid.Column="2"
-                        Background="{StaticResource DarkSage}"
-Foreground="White"
-CornerRadius="10"
-                        Content="Send"
-                        Classes="theme-solid accent"
-                        Width="84"
-                        Click="Send_Click" />
-            </Grid>
-        </Border>
+                         AcceptsReturn="False" VerticalContentAlignment="Center"
+                         KeyDown="MessageInput_KeyDown" />
+				<Button Grid.Column="2" Content="Send" Classes="theme-solid accent" Width="84" Click="Send_Click" />
+			</Grid>
+		</Border>
 
-    </Grid>
+	</Grid>
 </UserControl>

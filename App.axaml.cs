@@ -36,25 +36,13 @@ public partial class App : Application
 
     /// <summary>
     /// Initializes the application.
-    /// </summary>
     public override void Initialize()
     {
         _logger?.LogInformation("Initializing app from XAML...");
         AvaloniaXamlLoader.Load(this);
 
-#if FLUENT_THEME
-			// Fluent theme must be loaded before Actipro themes
-			_logger?.LogInformation("Loading Fluent theme...");
-			this.Styles.Insert(0, new FluentTheme());
-			this.Styles.Insert(1, (Styles)AvaloniaXamlLoader.Load(new System.Uri("avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml")));
-			this.Styles.Insert(1, (Styles)AvaloniaXamlLoader.Load(new System.Uri("avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml")));
-#elif SIMPLE_THEME
-			// Simple theme must be loaded before Actipro themes
-			_logger?.LogInformation("Loading Simple theme...");
-			this.Styles.Insert(0, new SimpleTheme());
-			this.Styles.Insert(1, (Styles)AvaloniaXamlLoader.Load(new System.Uri("avares://Avalonia.Controls.ColorPicker/Themes/Simple/Simple.xaml")));
-			this.Styles.Insert(1, (Styles)AvaloniaXamlLoader.Load(new System.Uri("avares://Avalonia.Controls.DataGrid/Themes/Simple.xaml")));
-#endif
+        // REMOVE all the #if FLUENT_THEME and #if SIMPLE_THEME blocks
+        // The themes are now loaded from XAML only
 
         RequestedThemeVariant = ThemeVariant.Light;
         _logger?.LogDebug("Application.Current.ActualThemeVariant = {0}", ActualThemeVariant);

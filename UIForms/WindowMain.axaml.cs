@@ -1,118 +1,248 @@
-using ActiproSoftware.UI.Avalonia.Themes;
+﻿using ActiproSoftware.UI.Avalonia.Themes;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using ChatApplication.Common;
 using ChatApplication.Views;
 using Database;
 using System;
 using System.ComponentModel;
+using System.Linq;
 using System.Reflection;
+using System.Windows.Input;
+
 
 namespace ChatApplication;
 
-/// <summary>
-/// Main window for the application, managing navigation and layout between views.
-/// </summary>
 public partial class WindowMain : Window
 {
-    /// <summary>
-    /// Chat view instance for machine-to-machine messaging.
-    /// </summary>
     public ChatView ChatView = new ChatView();
-
     public DatabaseHelper databaseHelper = new DatabaseHelper();
+    public ICommand SelectInstanceCommand { get; }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="WindowMain"/> class.
-    /// </summary>
-    ///
     public WindowMain()
     {
+        SelectInstanceCommand = new RelayCommand(instance =>
+        {
+            if (instance is InstanceConfig config)
+            {
+                var vm = ChatViewModel.Instance;
+                if (vm != null)
+                    vm.SelectedInstance = config;
+            }
+        });
+
         InitializeComponent();
-        setApplicationVersioninTitle(); // Set application title using assembly metadata
-        Globals.InitConfigs(); // Load global config values
 
-        titleTextBlock.Text = Globals.MainTitle;
-        subtitleTextBlock.Text = Globals.SubTitle;
+        setApplicationVersioninTitle();
+        Globals.InitConfigs();
 
-        transitionControl.Content = ChatView; // Set initial view
+       
+        // Set the chat view in the ContentControl
+        var contentControl = this.FindControl<ContentControl>("transitionControl");
+        if (contentControl != null)
+            contentControl.Content = ChatView;
     }
-
-    /////////////////////////////////////////////////////////////////////////////////////////////////////
-    // NON-PUBLIC PROCEDURES
-    /////////////////////////////////////////////////////////////////////////////////////////////////////
-
-    /// <summary>
-    /// Sets the window title and version text from the assembly product attribute.
-    /// The version number automatically increments with each build.
-    /// The app name is read from the assembly's product attribute stated in csproj file.
-    /// </summary>
     private void setApplicationVersioninTitle()
     {
-        AssemblyProductAttribute productAttr = typeof(WindowMain).Assembly
-            .GetCustomAttributes(typeof(AssemblyProductAttribute), true)[0] as AssemblyProductAttribute;
-
-        // Title = $"{productAttr.Product}";
-        versionTextBlock.Text = $"{productAttr.Product}";
-    }
-
-    /// <summary>
-    /// Handles property changes in the ViewModel, especially for navigation direction.
-    /// </summary>
-    private void OnApplicationViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(ApplicationViewModel.ViewTransitionForward))
+        try
         {
-            if (transitionControl.PageTransition is DirectionalPageSlide transition)
-                transition.UseForwardDirection = ViewModel?.ViewTransitionForward ?? true;
+            // Just set simple version without any complex assembly reading
+            versionTextBlock.Text = "v1.0";
+           
+        }
+        catch (Exception)
+        {
+            versionTextBlock.Text = "v1.0";
+           
         }
     }
+    
 
-    /// <summary>
-    /// Prepares the View menu based on the current theme. (Stubbed - logic not implemented)
-    /// </summary>
+    private void ApplicationButton_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (splitView != null)
+            splitView.IsPaneOpen = !splitView.IsPaneOpen;
+    }
+
     private void OnViewMenuOpening(object? sender, EventArgs e)
     {
-        if (ModernTheme.TryGetCurrent(out var theme))
+        // Menu opening logic if needed
+    }
+
+    private void SelectInstanceA_Click(object? sender, RoutedEventArgs e)
+    {
+        var vm = ChatViewModel.Instance;
+        if (vm == null) return;
+
+        foreach (var inst in vm.Instances)
         {
-            var definition = theme.Definition;
-            if (definition is not null)
+            if (inst.Name == "InstanceA")
             {
-                // Add theme-based logic if required
+                vm.SelectedInstance = inst;
+                HighlightSelectedInstance("InstanceA");
+                break;
             }
         }
     }
 
-    /////////////////////////////////////////////////////////////////////////////////////////////////////
-    // PUBLIC PROCEDURES
-    /////////////////////////////////////////////////////////////////////////////////////////////////////
+    private void SelectInstanceB_Click(object? sender, RoutedEventArgs e)
+    {
+        var vm = ChatViewModel.Instance;
+        if (vm == null) return;
 
-    /// <summary>
-    /// Called when the window is attached to the visual tree. Initializes notification manager.
-    /// </summary>
+        foreach (var inst in vm.Instances)
+        {
+            if (inst.Name == "InstanceB")
+            {
+                vm.SelectedInstance = inst;
+                HighlightSelectedInstance("InstanceB");
+                break;
+            }
+        }
+    }
+
+    private void SelectInstanceC_Click(object? sender, RoutedEventArgs e)
+    {
+        var vm = ChatViewModel.Instance;
+        if (vm == null) return;
+
+        foreach (var inst in vm.Instances)
+        {
+            if (inst.Name == "InstanceC")
+            {
+                vm.SelectedInstance = inst;
+                HighlightSelectedInstance("InstanceC");
+                break;
+            }
+        }
+    }
+
+    private void SelectInstanceD_Click(object? sender, RoutedEventArgs e)
+    {
+        var vm = ChatViewModel.Instance;
+        if (vm == null) return;
+
+        foreach (var inst in vm.Instances)
+        {
+            if (inst.Name == "InstanceD")
+            {
+                vm.SelectedInstance = inst;
+                HighlightSelectedInstance("InstanceD");
+                break;
+            }
+        }
+    }
+
+    private void SelectInstanceE_Click(object? sender, RoutedEventArgs e)
+    {
+        var vm = ChatViewModel.Instance;
+        if (vm == null) return;
+
+        foreach (var inst in vm.Instances)
+        {
+            if (inst.Name == "InstanceE")
+            {
+                vm.SelectedInstance = inst;
+                HighlightSelectedInstance("InstanceE");
+                break;
+            }
+        }
+    }
+    private void HighlightSelectedInstance(string selectedInstanceName)
+    {
+        var buttons = new[] { InstanceAButton, InstanceBButton, InstanceCButton, InstanceDButton, InstanceEButton };
+        var names = new[] { "InstanceA", "InstanceB", "InstanceC", "InstanceD", "InstanceE" };
+
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            if (buttons[i] != null)
+            {
+                if (names[i] == selectedInstanceName)
+                {
+                    buttons[i].Background = new SolidColorBrush(Color.Parse("#F0F0F0"));
+                    buttons[i].Foreground = new SolidColorBrush(Color.Parse("#080808"));
+                    buttons[i].FontWeight = FontWeight.Bold;
+                }
+                else
+                {
+                    buttons[i].Background = new SolidColorBrush(Color.Parse("#CBCBCB")); 
+                    buttons[i].Foreground = new SolidColorBrush(Color.Parse("#080808"));  
+                    buttons[i].FontWeight = FontWeight.Normal;
+                    buttons[i].IsVisible = true;
+                }
+            }
+        }
+    }
+    private void NewInstance_Click(object? sender, RoutedEventArgs e)
+    {
+        var vm = ChatViewModel.Instance;
+        if (vm == null) return;
+
+        // Find next instance letter
+        char nextLetter = 'F';
+        var existingNames = vm.Instances.Select(i => i.Name).ToList();
+
+        for (char c = 'F'; c <= 'Z'; c++)
+        {
+            if (!existingNames.Contains($"Instance{c}"))
+            {
+                nextLetter = c;
+                break;
+            }
+        }
+
+        // Create new instance
+        var newInstance = new InstanceConfig
+        {
+            Name = $"Instance{nextLetter}",
+            LocalIp = "127.0.0.1",
+            LocalPort = (9000 + (nextLetter - 'A')).ToString(),
+            RemoteIp = "127.0.0.1",
+            RemotePort = (9001 + (nextLetter - 'A')).ToString()
+        };
+
+        vm.Instances.Add(newInstance);
+
+        // Also save to config
+        var config = new IniConfigService();
+        var allInstances = vm.Instances.ToList();
+        config.SaveInstances(allInstances);
+
+        statusTextBlock.Text = $"Added {newInstance.Name}";
+    }
+
+    private void OnHover(object? sender, PointerEventArgs e)
+    {
+        if (sender is Button btn)
+        {
+            if (Application.Current.TryFindResource("Container2BorderBrush", out var brush))
+                btn.Background = brush as IBrush;
+            else
+                btn.Background = new SolidColorBrush(Color.Parse("#5A8878"));
+        }
+    }
+
+    private void OnLeave(object? sender, PointerEventArgs e)
+    {
+        if (sender is Button btn)
+        {
+            btn.Background = null;
+        }
+    }
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         var notificationManager = new WindowNotificationManager(TopLevel.GetTopLevel(this));
-        if ((notificationManager is not null) && (ViewModel is not null))
+        if (notificationManager != null && ViewModel != null)
             ViewModel.MessageService = new NotificationMessageService(notificationManager);
 
         base.OnAttachedToVisualTree(e);
     }
 
-    /// <summary>
-    /// Toggles the sidebar pane visibility when the application button is clicked.
-    /// </summary>
-    private void ApplicationButton_OnClick(object? sender, RoutedEventArgs e)
-    {
-        splitView.IsPaneOpen = !splitView.IsPaneOpen;
-    }
-
-    /// <summary>
-    /// Handles pointer (mouse) release to support back/forward navigation via mouse buttons.
-    /// </summary>
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
@@ -130,53 +260,39 @@ public partial class WindowMain : Window
             }
         }
     }
-
-    /// <summary>
-    /// Gets or sets the ViewModel associated with the window.
-    /// </summary>
+    private void SelectingItemsControl_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        // Handle sidebar selection if needed
+    }
     public ApplicationViewModel? ViewModel
     {
         get => DataContext as ApplicationViewModel;
         set => DataContext = value;
     }
-    private void SelectMuizz_Click(object? sender, RoutedEventArgs e)
+    private void GroupChat_Click(object? sender, RoutedEventArgs e)
     {
         var vm = ChatViewModel.Instance;
         if (vm == null) return;
 
-        foreach (var inst in vm.Instances)
-        {
-            if (inst.Name == "Muizz")
-            {
-                vm.SelectedInstance = inst;
-                break;
-            }
-        }
+        // Select all instances or send to all
+        vm.SelectedInstance = null; // Indicates group chat
+        statusTextBlock.Text = "Group Chat Mode - All Instances";
     }
-    private void OnHover(object? sender, Avalonia.Input.PointerEventArgs e)
+    public class RelayCommand : ICommand
     {
-        if (sender is Button btn)
-            btn.Background = new SolidColorBrush(Color.Parse("#5A8878")); // darker sage
-    }
+        private readonly Action<object?> _execute;
+        private readonly Func<object?, bool>? _canExecute;
 
-    private void OnLeave(object? sender, Avalonia.Input.PointerEventArgs e)
-    {
-        if (sender is Button btn)
-            btn.Background = new SolidColorBrush(Color.Parse("#6F9F8F")); // normal
-    }
-    private void SelectAysha_Click(object? sender, RoutedEventArgs e)
-    {
-        var vm = ChatViewModel.Instance;
-        if (vm == null) return;
-
-        foreach (var inst in vm.Instances)
+        public RelayCommand(Action<object?> execute, Func<object?, bool>? canExecute = null)
         {
-            if (inst.Name == "Aysha")
-            {
-                vm.SelectedInstance = inst;
-                break;
-            }
+            _execute = execute;
+            _canExecute = canExecute;
         }
+
+        public event EventHandler? CanExecuteChanged;
+
+        public bool CanExecute(object? parameter) => _canExecute == null || _canExecute(parameter);
+
+        public void Execute(object? parameter) => _execute(parameter);
     }
 }
-    

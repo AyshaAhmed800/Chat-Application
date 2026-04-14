@@ -7,7 +7,7 @@
     },
     "configProperties": {
       "System.Runtime.InteropServices.BuiltInComInterop.IsSupported": true,
-      "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization": false
+      "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization": true
     }
   }
 }

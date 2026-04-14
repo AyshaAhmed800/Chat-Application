@@ -7,6 +7,7 @@
 		<TrimMode>copyused</TrimMode>
 		<BuiltInComInteropSupport>true</BuiltInComInteropSupport>
 		<ApplicationIcon>Assets\main.ico</ApplicationIcon>
+		<AvaloniaUseCompiledBindings>true</AvaloniaUseCompiledBindings>
 	</PropertyGroup>
 
 	<PropertyGroup>
@@ -19,18 +20,19 @@
 		<Product>ChatApplication Version: $(VersionMajor).$(VersionMinor).$([System.DateTime]::Now.ToString("ddMMyy.hhmm"))</Product>
 	</PropertyGroup>
 
-	<ItemGroup Label="Microsoft Logging" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($(DefineConstants), '^(.*;)*MS_LOGGING(;.*)*$'))">
-		<PackageReference Include="Microsoft.Extensions.Logging" Version="6.0.0" />
+	<!-- IMPORTANT: This includes ALL XAML files as Avalonia resources -->
+	<ItemGroup>
+		<AvaloniaResource Include="**/*.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</AvaloniaResource>
 	</ItemGroup>
 
 	<ItemGroup>
 		<AvaloniaResource Include="Assets\**" />
 	</ItemGroup>
+
 	<ItemGroup>
 		<Folder Include="Properties\PublishProfiles\" />
-	</ItemGroup>
-	<ItemGroup>
-		<Resorce Include="Assets\**" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -38,8 +40,11 @@
 		<PackageReference Include="ActiproSoftware.Controls.Avalonia.Bars.Mvvm" Version="25.2.2" />
 		<PackageReference Include="ActiproSoftware.Controls.Avalonia.Themes.ColorPicker" Version="25.2.2" />
 		<PackageReference Include="ActiproSoftware.Controls.Avalonia.Themes.DataGrid" Version="25.2.2" />
+		<PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.5" />
 		<PackageReference Include="NetCoreServer" Version="8.0.7" />
+		<PackageReference Include="NetMQ" Version="4.0.2.2" />
 	</ItemGroup>
+
 	<ItemGroup>
 		<PackageReference Include="Avalonia.Desktop" Version="11.3.12" />
 		<PackageReference Include="Avalonia" Version="11.3.12" />
@@ -47,21 +52,28 @@
 		<PackageReference Include="Avalonia.Controls.DataGrid" Version="11.3.12" />
 		<PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.12" />
 		<PackageReference Include="Avalonia.ReactiveUI" Version="11.3.8" />
-		<!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
-		<!-- <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" Version="11.2.5" /> -->
 	</ItemGroup>
-	<ItemGroup>
 
+	<ItemGroup>
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
 		<PackageReference Include="OpenSSL.NativeRuntime.NET" Version="1.0.21.1" />
 		<PackageReference Include="Proto.Actor" Version="1.8.0" />
 		<PackageReference Include="Salaros.ConfigParser" Version="0.3.8" />
-		<PackageReference Include="sqlite-net-pcl" Version="1.10.196-beta" />
 		<PackageReference Include="Lib.Harmony" Version="2.4.2" />
 	</ItemGroup>
+
 	<ItemGroup>
-	  <None Update="Config.inf">
-	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-	  </None>
+		<None Update="Config.inf">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
 	</ItemGroup>
+
+	<PropertyGroup>
+		<EnableUnsafeBinaryFormatterSerialization>true</EnableUnsafeBinaryFormatterSerialization>
+	</PropertyGroup>
+
+	<Target Name="KillRunningApp" BeforeTargets="Build">
+		<Exec Command="taskkill /F /IM ChatApplication.exe" IgnoreExitCode="true" ContinueOnError="true" />
+		<Exec Command="timeout /t 1 /nobreak" IgnoreExitCode="true" ContinueOnError="true" />
+	</Target>
 </Project>
