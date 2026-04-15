@@ -13,8 +13,10 @@ using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
 using System.Windows.Input;
-
-
+using Avalonia.LogicalTree;
+using Avalonia.VisualTree;
+using System.Collections.Generic;
+using System.Diagnostics;
 namespace ChatApplication;
 
 public partial class WindowMain : Window
@@ -32,6 +34,7 @@ public partial class WindowMain : Window
                 var vm = ChatViewModel.Instance;
                 if (vm != null)
                     vm.SelectedInstance = config;
+                HighlightSelectedInstance(config.Name);
             }
         });
 
@@ -40,7 +43,7 @@ public partial class WindowMain : Window
         setApplicationVersioninTitle();
         Globals.InitConfigs();
 
-       
+
         // Set the chat view in the ContentControl
         var contentControl = this.FindControl<ContentControl>("transitionControl");
         if (contentControl != null)
@@ -52,15 +55,15 @@ public partial class WindowMain : Window
         {
             // Just set simple version without any complex assembly reading
             versionTextBlock.Text = "v1.0";
-           
+
         }
         catch (Exception)
         {
             versionTextBlock.Text = "v1.0";
-           
+
         }
     }
-    
+
 
     private void ApplicationButton_OnClick(object? sender, RoutedEventArgs e)
     {
@@ -72,149 +75,96 @@ public partial class WindowMain : Window
     {
         // Menu opening logic if needed
     }
-
-    private void SelectInstanceA_Click(object? sender, RoutedEventArgs e)
-    {
-        var vm = ChatViewModel.Instance;
-        if (vm == null) return;
-
-        foreach (var inst in vm.Instances)
-        {
-            if (inst.Name == "InstanceA")
-            {
-                vm.SelectedInstance = inst;
-                HighlightSelectedInstance("InstanceA");
-                break;
-            }
-        }
-    }
-
-    private void SelectInstanceB_Click(object? sender, RoutedEventArgs e)
-    {
-        var vm = ChatViewModel.Instance;
-        if (vm == null) return;
-
-        foreach (var inst in vm.Instances)
-        {
-            if (inst.Name == "InstanceB")
-            {
-                vm.SelectedInstance = inst;
-                HighlightSelectedInstance("InstanceB");
-                break;
-            }
-        }
-    }
-
-    private void SelectInstanceC_Click(object? sender, RoutedEventArgs e)
-    {
-        var vm = ChatViewModel.Instance;
-        if (vm == null) return;
-
-        foreach (var inst in vm.Instances)
-        {
-            if (inst.Name == "InstanceC")
-            {
-                vm.SelectedInstance = inst;
-                HighlightSelectedInstance("InstanceC");
-                break;
-            }
-        }
-    }
-
-    private void SelectInstanceD_Click(object? sender, RoutedEventArgs e)
-    {
-        var vm = ChatViewModel.Instance;
-        if (vm == null) return;
-
-        foreach (var inst in vm.Instances)
-        {
-            if (inst.Name == "InstanceD")
-            {
-                vm.SelectedInstance = inst;
-                HighlightSelectedInstance("InstanceD");
-                break;
-            }
-        }
-    }
-
-    private void SelectInstanceE_Click(object? sender, RoutedEventArgs e)
-    {
-        var vm = ChatViewModel.Instance;
-        if (vm == null) return;
-
-        foreach (var inst in vm.Instances)
-        {
-            if (inst.Name == "InstanceE")
-            {
-                vm.SelectedInstance = inst;
-                HighlightSelectedInstance("InstanceE");
-                break;
-            }
-        }
-    }
     private void HighlightSelectedInstance(string selectedInstanceName)
     {
-        var buttons = new[] { InstanceAButton, InstanceBButton, InstanceCButton, InstanceDButton, InstanceEButton };
-        var names = new[] { "InstanceA", "InstanceB", "InstanceC", "InstanceD", "InstanceE" };
+        var itemsControl = this.FindControl<ItemsControl>("InstancesListControl");
+        if (itemsControl == null) return;
 
-        for (int i = 0; i < buttons.Length; i++)
+        // Get all buttons directly from ItemsControl using LogicalTree
+        var buttons = itemsControl.GetLogicalDescendants().OfType<Button>();
+
+        foreach (var btn in buttons)
         {
-            if (buttons[i] != null)
+            if (btn.Content?.ToString() == selectedInstanceName)
             {
-                if (names[i] == selectedInstanceName)
-                {
-                    buttons[i].Background = new SolidColorBrush(Color.Parse("#F0F0F0"));
-                    buttons[i].Foreground = new SolidColorBrush(Color.Parse("#080808"));
-                    buttons[i].FontWeight = FontWeight.Bold;
-                }
-                else
-                {
-                    buttons[i].Background = new SolidColorBrush(Color.Parse("#CBCBCB")); 
-                    buttons[i].Foreground = new SolidColorBrush(Color.Parse("#080808"));  
-                    buttons[i].FontWeight = FontWeight.Normal;
-                    buttons[i].IsVisible = true;
-                }
+                btn.Background = new SolidColorBrush(Color.Parse("#F0F0F0"));
+                btn.Foreground = new SolidColorBrush(Color.Parse("#080808"));
+                btn.FontWeight = FontWeight.Bold;
+            }
+            else
+            {
+                btn.Background = null;
+                btn.Foreground = null;
+                btn.FontWeight = FontWeight.Normal;
             }
         }
     }
     private void NewInstance_Click(object? sender, RoutedEventArgs e)
     {
-        var vm = ChatViewModel.Instance;
-        if (vm == null) return;
-
-        // Find next instance letter
-        char nextLetter = 'F';
-        var existingNames = vm.Instances.Select(i => i.Name).ToList();
-
-        for (char c = 'F'; c <= 'Z'; c++)
+        try
         {
-            if (!existingNames.Contains($"Instance{c}"))
+            var vm = ChatViewModel.Instance;
+            if (vm == null) return;
+
+            // Find next available instance name by checking all sections in config
+            var config = new IniConfigService();
+            var existingNames = vm.Instances.Select(i => i.Name).ToList();
+
+            // Find smallest available number/letter
+            string? nextInstance = null;
+            int nextPort = 9000;
+
+            // Check ports from 9000 upwards
+            for (int port = 9000; port < 9100; port++)
             {
-                nextLetter = c;
-                break;
+                string candidateName = $"Instance{port - 9000}";
+                if (!existingNames.Contains(candidateName))
+                {
+                    nextInstance = candidateName;
+                    nextPort = port;
+                    break;
+                }
+            }
+
+            if (nextInstance == null)
+            {
+                statusTextBlock.Text = "Maximum instances reached";
+                return;
+            }
+
+            // Create new instance
+            var newInstance = new InstanceConfig
+            {
+                Name = nextInstance,
+                LocalIp = "127.0.0.1",
+                LocalPort = nextPort.ToString(),
+                RemoteIp = "127.0.0.1",
+                RemotePort = (nextPort + 1).ToString()
+            };
+
+            // Save to config
+            var allInstances = vm.Instances.ToList();
+            allInstances.Add(newInstance);
+            config.SaveInstances(allInstances);
+            config.SetInstanceId(nextInstance);
+
+            // Launch new window
+            var fileName = Process.GetCurrentProcess().MainModule?.FileName;
+            if (!string.IsNullOrEmpty(fileName))
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = fileName,
+                    UseShellExecute = true
+                });
+                statusTextBlock.Text = $"Launched {nextInstance} on port {nextPort}";
             }
         }
-
-        // Create new instance
-        var newInstance = new InstanceConfig
+        catch (Exception ex)
         {
-            Name = $"Instance{nextLetter}",
-            LocalIp = "127.0.0.1",
-            LocalPort = (9000 + (nextLetter - 'A')).ToString(),
-            RemoteIp = "127.0.0.1",
-            RemotePort = (9001 + (nextLetter - 'A')).ToString()
-        };
-
-        vm.Instances.Add(newInstance);
-
-        // Also save to config
-        var config = new IniConfigService();
-        var allInstances = vm.Instances.ToList();
-        config.SaveInstances(allInstances);
-
-        statusTextBlock.Text = $"Added {newInstance.Name}";
+            statusTextBlock.Text = $"Failed: {ex.Message}";
+        }
     }
-
     private void OnHover(object? sender, PointerEventArgs e)
     {
         if (sender is Button btn)
@@ -273,10 +223,20 @@ public partial class WindowMain : Window
     {
         var vm = ChatViewModel.Instance;
         if (vm == null) return;
-
-        // Select all instances or send to all
-        vm.SelectedInstance = null; // Indicates group chat
+        vm.SelectedInstance = null;
         statusTextBlock.Text = "Group Chat Mode - All Instances";
+
+        // Reset all highlights
+        var itemsControl = this.FindControl<ItemsControl>("InstancesListControl");
+        if (itemsControl == null) return;
+
+        var buttons = itemsControl.GetLogicalDescendants().OfType<Button>();
+        foreach (var btn in buttons)
+        {
+            btn.Background = null;
+            btn.Foreground = null;
+            btn.FontWeight = FontWeight.Normal;
+        }
     }
     public class RelayCommand : ICommand
     {
@@ -290,9 +250,7 @@ public partial class WindowMain : Window
         }
 
         public event EventHandler? CanExecuteChanged;
-
         public bool CanExecute(object? parameter) => _canExecute == null || _canExecute(parameter);
-
         public void Execute(object? parameter) => _execute(parameter);
     }
 }

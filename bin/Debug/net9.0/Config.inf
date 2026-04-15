@@ -9,10 +9,14 @@ RemoteIp=127.0.0.1
 RemotePort=9001
 
 [App]
-InstanceId=InstanceA
+InstanceId=Instance0
 
 [Instances]
-Names=InstanceA, InstanceB, InstanceC, InstanceD, InstanceE, InstanceF, InstanceG
+LocalIp=127.0.0.1
+LocalPort=9000
+RemoteIp=127.0.0.1
+RemotePort=9001
+Names=Instances, InstanceA, InstanceB, InstanceC, InstanceD, InstanceE, Instance0
 
 [InstanceA]
 LocalIp=127.0.0.1
@@ -44,13 +48,8 @@ LocalIp=127.0.0.1
 LocalPort=9004
 RemoteIp=127.0.0.1
 RemotePort=9005
-[InstanceF]
+[Instance0]
 LocalIp=127.0.0.1
-LocalPort=9005
+LocalPort=9000
 RemoteIp=127.0.0.1
-RemotePort=9006
-[InstanceG]
-LocalIp=127.0.0.1
-LocalPort=9006
-RemoteIp=127.0.0.1
-RemotePort=9007
+RemotePort=9001

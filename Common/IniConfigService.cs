@@ -2,7 +2,7 @@ using Salaros.Configuration;
 using System;
 using System.Collections.Generic;
 using System.IO;
-
+using System.Linq;
 namespace ChatApplication.Common;
 
 /// <summary>
@@ -26,13 +26,7 @@ public sealed class IniConfigService //Sealed Classes are those classes Which ca
         EnsureValue("Network", "RemoteIp", "127.0.0.1");
         EnsureValue("Network", "RemotePort", "9001");
         EnsureValue("App", "InstanceId", "InstanceA");
-        // Default to five instances (A..E)
-        EnsureValue(InstancesSection, "Names", "InstanceA, InstanceB, InstanceC, InstanceD, InstanceE");
-        EnsureInstanceSection("InstanceA");
-        EnsureInstanceSection("InstanceB");
-        EnsureInstanceSection("InstanceC");
-        EnsureInstanceSection("InstanceD");
-        EnsureInstanceSection("InstanceE");
+       
     }
 
     private void EnsureValue(string section, string key, string defaultValue)
@@ -70,34 +64,53 @@ public sealed class IniConfigService //Sealed Classes are those classes Which ca
         set {config.SetValue("App", "InstanceId", value);config.Save();}
     
     }
+    public void SetInstanceId(string instanceId)
+    {
+        config.SetValue("App", "InstanceId", instanceId);
+        config.Save();
+    }
 
     /// <summary>
     /// Loads all instance configurations from Config.inf.
     /// </summary>
     public List<InstanceConfig> LoadInstances()
     {
-        var namesValue = config.GetValue(InstancesSection, "Names", "InstanceA");
-        var names = namesValue.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (names.Length == 0)
-            names = new[] { "InstanceA" };
-
         var list = new List<InstanceConfig>();
-        foreach (var name in names)
+
+        // Read raw config file manually
+        var lines = File.ReadAllLines(ConfigPath);
+        string currentSection = "";
+
+        foreach (var line in lines)
         {
-            EnsureInstanceSection(name);
-            list.Add(new InstanceConfig
+            var trimmed = line.Trim();
+
+            // Check for section header [SectionName]
+            if (trimmed.StartsWith("[") && trimmed.EndsWith("]"))
             {
-                Name = name,
-                LocalIp = config.GetValue(name, "LocalIp", "127.0.0.1"),
-                LocalPort = config.GetValue(name, "LocalPort", "9000"),
-                RemoteIp = config.GetValue(name, "RemoteIp", "127.0.0.1"),
-                RemotePort = config.GetValue(name, "RemotePort", "9001")
-            });
+                currentSection = trimmed.TrimStart('[').TrimEnd(']');
+            }
+            // Check for instance sections
+            else if (currentSection.StartsWith("Instance") && trimmed.Contains("="))
+            {
+                // This is a key-value pair inside an Instance section
+                if (!list.Any(x => x.Name == currentSection))
+                {
+                    var instance = new InstanceConfig
+                    {
+                        Name = currentSection,
+                        LocalIp = config.GetValue(currentSection, "LocalIp", "127.0.0.1"),
+                        LocalPort = config.GetValue(currentSection, "LocalPort", "9000"),
+                        RemoteIp = config.GetValue(currentSection, "RemoteIp", "127.0.0.1"),
+                        RemotePort = config.GetValue(currentSection, "RemotePort", "9001")
+                    };
+                    list.Add(instance);
+                }
+            }
         }
 
         return list;
     }
-
     /// <summary>
     /// Saves the provided instance configurations to Config.inf.
     /// </summary>

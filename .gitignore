@@ -1,0 +1,22 @@
+﻿## Ignore build folders
+bin/
+@'
+## Ignore build folders
+bin/
+obj/
+Debug/
+Release/
+
+## Ignore user settings
+.vs/
+*.user
+*.suo
+
+## Ignore database
+*.db
+
+## Ignore logs
+*.log
+
+## Ignore specific debug folder
+bin/Debug/net9.0/

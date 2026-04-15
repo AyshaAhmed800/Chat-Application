@@ -14,21 +14,43 @@ namespace ChatApplication.Views;
 
 public sealed class ChatViewModel : INotifyPropertyChanged
 {
+    private void AddDebug(string message)
+    {
+        DebugLines.Add($"[{DateTime.Now:HH:mm:ss}] {message}");
+    }
+    public void RefreshCurrentMessages()
+    {
+        OnPropertyChanged(nameof(CurrentMessages));
+    }
     public void AutoStart()
     {
-        // Auto-select first instance
-        if (Instances.Count > 0 && SelectedInstance == null)
+        // Read which instance THIS window should use from config
+        var config = new IniConfigService();
+        string myInstanceId = config.InstanceId; 
+
+        // Try to find and select THIS window's instance
+        bool found = false;
+        foreach (var inst in Instances)
+        {
+            if (inst.Name == myInstanceId)
+            {
+                SelectedInstance = inst;
+                found = true;
+                break;
+            }
+        }
+
+        // If not found (first window or config issue), use first instance
+        if (!found && Instances.Count > 0)
             SelectedInstance = Instances[0];
 
-        // Set the protocol you want (UDP as default)
-        SelectedProtocol = "UDP";  // ← Set the property first
-
-        // Auto-start server (no parameter needed)
-        StartServer();  // THIS IS CORRECT
-
-        // Auto-connect if TCP (not needed for UDP)
+        // Set protocol and start server
+        SelectedProtocol = "UDP";
+        StartServer();
+        AddDebug($"AutoStart completed for {SelectedInstance?.Name} on port {SelectedInstance?.LocalPort}");
         if (SelectedProtocol == "TCP")
             ConnectClient();
+       
     }
     public static ChatViewModel? Instance { get; private set; }
 
@@ -40,10 +62,21 @@ public sealed class ChatViewModel : INotifyPropertyChanged
     private readonly ChatController _controller;
 
     public ObservableCollection<ChatApplication.Common.ChatMessage> Messages { get; } = new();
-    public ObservableCollection<ChatApplication.Common.ChatMessage> CurrentMessages =>
-    SelectedInstance != null && Chats.ContainsKey(SelectedInstance.Name)
-        ? Chats[SelectedInstance.Name]
-        : new ObservableCollection<ChatApplication.Common.ChatMessage>();
+    public ObservableCollection<ChatApplication.Common.ChatMessage> CurrentMessages
+    {
+        get
+        {
+            // Group Chat mode
+            if (SelectedInstance == null && Chats.ContainsKey("GroupChat"))
+                return Chats["GroupChat"];
+
+            // Normal instance
+            if (SelectedInstance != null && Chats.ContainsKey(SelectedInstance.Name))
+                return Chats[SelectedInstance.Name];
+
+            return new ObservableCollection<ChatApplication.Common.ChatMessage>();
+        }
+    }
     public ObservableCollection<string> DebugLines { get; } = new();
 
     public ObservableCollection<InstanceConfig> Instances { get; } = new();
@@ -165,7 +198,7 @@ public sealed class ChatViewModel : INotifyPropertyChanged
 
 
     }
-
+    
     private void Instances_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.NewItems != null)
