@@ -3,6 +3,14 @@
   "WorkspaceRootPath": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\UIForms\\WindowMain.axaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:UIForms\\WindowMain.axaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\UIForms\\WindowMain.axaml||{FA3CD31E-987B-443A-9B81-186104E8DAC1}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:UIForms\\WindowMain.axaml||{FA3CD31E-987B-443A-9B81-186104E8DAC1}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\Views\\ChatViewModel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Views\\ChatViewModel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -13,10 +21,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\Controllers\\ChatController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Controllers\\ChatController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\UIForms\\WindowMain.axaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:UIForms\\WindowMain.axaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\Common\\IniConfigService.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -43,10 +47,6 @@
       "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Common\\UDPMessagingService.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\UIForms\\WindowMain.axaml||{FA3CD31E-987B-443A-9B81-186104E8DAC1}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:UIForms\\WindowMain.axaml||{FA3CD31E-987B-443A-9B81-186104E8DAC1}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\Common\\DatabaseHelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Common\\DatabaseHelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -62,7 +62,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 7,
+          "SelectedChildIndex": 11,
           "Children": [
             {
               "$type": "Bookmark",
@@ -74,7 +74,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 3,
               "Title": "ChatView.axaml.cs",
               "DocumentMoniker": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\Views\\ChatView.axaml.cs",
               "RelativeDocumentMoniker": "Views\\ChatView.axaml.cs",
@@ -82,12 +82,11 @@
               "RelativeToolTip": "Views\\ChatView.axaml.cs",
               "ViewState": "AgIAACEAAAAAAAAAAAAAACsAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-15T07:35:54.376Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-04-15T07:35:54.376Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 5,
               "Title": "IniConfigService.cs",
               "DocumentMoniker": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\Common\\IniConfigService.cs",
               "RelativeDocumentMoniker": "Common\\IniConfigService.cs",
@@ -95,12 +94,11 @@
               "RelativeToolTip": "Common\\IniConfigService.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-15T06:58:23.173Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-04-15T06:58:23.173Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 8,
               "Title": "Config.inf",
               "DocumentMoniker": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\Config.inf",
               "RelativeDocumentMoniker": "Config.inf",
@@ -108,12 +106,11 @@
               "RelativeToolTip": "Config.inf",
               "ViewState": "AgIAABsAAAAAAAAAAAAAACcAAAAPAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002933|",
-              "WhenOpened": "2026-04-15T06:53:03.762Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-04-15T06:53:03.762Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 10,
               "Title": "UDPMessagingService.cs",
               "DocumentMoniker": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\Common\\UDPMessagingService.cs",
               "RelativeDocumentMoniker": "Common\\UDPMessagingService.cs",
@@ -121,12 +118,11 @@
               "RelativeToolTip": "Common\\UDPMessagingService.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-15T05:41:48.608Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-04-15T05:41:48.608Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 7,
               "Title": "ChatView.axaml",
               "DocumentMoniker": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\Views\\ChatView.axaml",
               "RelativeDocumentMoniker": "Views\\ChatView.axaml",
@@ -134,12 +130,11 @@
               "RelativeToolTip": "Views\\ChatView.axaml",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAADMAAAAOAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
-              "WhenOpened": "2026-04-15T05:33:44.661Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-04-15T05:33:44.661Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 2,
               "Title": "ChatViewModel.cs",
               "DocumentMoniker": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\Views\\ChatViewModel.cs",
               "RelativeDocumentMoniker": "Views\\ChatViewModel.cs",
@@ -152,7 +147,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 9,
               "Title": "MainController.cs",
               "DocumentMoniker": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\Controllers\\MainController.cs",
               "RelativeDocumentMoniker": "Controllers\\MainController.cs",
@@ -160,12 +155,11 @@
               "RelativeToolTip": "Controllers\\MainController.cs",
               "ViewState": "AgIAAM8AAAAAAAAAAAAAANQAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-15T05:23:36.115Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-04-15T05:23:36.115Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 4,
               "Title": "ChatController.cs",
               "DocumentMoniker": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\Controllers\\ChatController.cs",
               "RelativeDocumentMoniker": "Controllers\\ChatController.cs",
@@ -173,31 +167,30 @@
               "RelativeToolTip": "Controllers\\ChatController.cs",
               "ViewState": "AgIAACcAAAAAAAAAAAAqwDAAAAAFAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-15T05:23:33.376Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-04-15T05:23:33.376Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 1,
               "Title": "WindowMain.axaml",
               "DocumentMoniker": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\UIForms\\WindowMain.axaml",
               "RelativeDocumentMoniker": "UIForms\\WindowMain.axaml",
               "ToolTip": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\UIForms\\WindowMain.axaml",
               "RelativeToolTip": "UIForms\\WindowMain.axaml",
-              "ViewState": "AgIAAHoAAAAAAAAAAAAwwI8AAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAIoAAAAAAAAAAAAAAJYAAAAVAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
               "WhenOpened": "2026-04-15T04:46:38.268Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 0,
               "Title": "WindowMain.axaml.cs",
               "DocumentMoniker": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\UIForms\\WindowMain.axaml.cs",
               "RelativeDocumentMoniker": "UIForms\\WindowMain.axaml.cs",
               "ToolTip": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\UIForms\\WindowMain.axaml.cs",
               "RelativeToolTip": "UIForms\\WindowMain.axaml.cs",
-              "ViewState": "AgIAAKAAAAAAAAAAAAAAANIAAAAJAAAAAAAAAA==",
+              "ViewState": "AgIAAAgBAACAZmZmZmYkwBoBAACWAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-04-15T04:34:45.548Z",
               "EditorCaption": ""
@@ -224,12 +217,11 @@
               "RelativeToolTip": "Common\\DatabaseHelper.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-13T07:15:35.03Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-04-13T07:15:35.03Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 6,
               "Title": "ChatMessage.cs",
               "DocumentMoniker": "D:\\udp-json-dashboard\\ModelUI\\ChatApplication\\Common\\ChatMessage.cs",
               "RelativeDocumentMoniker": "Common\\ChatMessage.cs",
@@ -237,8 +229,7 @@
               "RelativeToolTip": "Common\\ChatMessage.cs",
               "ViewState": "AgIAAAwAAAAAAAAAAAAAAK0AAAAVAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-13T07:05:24.52Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-04-13T07:05:24.52Z"
             }
           ]
         }

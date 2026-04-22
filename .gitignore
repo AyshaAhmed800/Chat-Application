@@ -1,22 +1,35 @@
-﻿## Ignore build folders
-bin/
-@'
-## Ignore build folders
+﻿## Build outputs
 bin/
 obj/
 Debug/
 Release/
+*.exe
+*.dll
 
-## Ignore user settings
+## User settings
 .vs/
 *.user
 *.suo
 
-## Ignore database
+## Database
 *.db
+*.db-shm
+*.db-wal
 
-## Ignore logs
+## Logs
 *.log
 
-## Ignore specific debug folder
-bin/Debug/net9.0/
+## NuGet packages
+packages/
+*.nupkg
+
+## Visual Studio
+*.swp
+*.tmp
+_ReSharper*/
+*.DotSettings
+.idea/
+
+## OS generated
+.DS_Store
+Thumbs.db

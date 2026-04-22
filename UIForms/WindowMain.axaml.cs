@@ -17,6 +17,9 @@ using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Threading.Tasks;
+using System.Collections.ObjectModel;
+
 namespace ChatApplication;
 
 public partial class WindowMain : Window
@@ -24,9 +27,10 @@ public partial class WindowMain : Window
     public ChatView ChatView = new ChatView();
     public DatabaseHelper databaseHelper = new DatabaseHelper();
     public ICommand SelectInstanceCommand { get; }
-
+  
     public WindowMain()
     {
+        
         SelectInstanceCommand = new RelayCommand(instance =>
         {
             if (instance is InstanceConfig config)
@@ -37,13 +41,11 @@ public partial class WindowMain : Window
                 HighlightSelectedInstance(config.Name);
             }
         });
-
+       
         InitializeComponent();
-
+        DataContext = ChatViewModel.Instance;
         setApplicationVersioninTitle();
         Globals.InitConfigs();
-
-
         // Set the chat view in the ContentControl
         var contentControl = this.FindControl<ContentControl>("transitionControl");
         if (contentControl != null)
@@ -63,8 +65,6 @@ public partial class WindowMain : Window
 
         }
     }
-
-
     private void ApplicationButton_OnClick(object? sender, RoutedEventArgs e)
     {
         if (splitView != null)
@@ -218,6 +218,93 @@ public partial class WindowMain : Window
     {
         get => DataContext as ApplicationViewModel;
         set => DataContext = value;
+    }
+    private async void AddContact_Click(object? sender, RoutedEventArgs e)
+    {
+        var vm = ChatViewModel.Instance;
+        if (vm == null) return;
+
+        // Show input dialog for contact name
+        string? name = await ShowInputDialog("Add Contact", "Enter contact name:");
+
+        if (string.IsNullOrWhiteSpace(name))
+            return;
+
+        // Find next available ID
+        int nextId = vm.Contacts.Count + 1;
+        string contactId = $"Contact{nextId}";
+        int port = 9100 + nextId;
+
+        var contact = new Contact
+        {
+            Name = name,
+            InstanceId = contactId,
+            LocalPort = port.ToString(),
+            IsOnline = true
+        };
+
+        var newList = new ObservableCollection<Contact>(vm.Contacts);
+        newList.Add(contact);
+        vm.Contacts = newList;
+        System.Diagnostics.Debug.WriteLine($"Contacts count after add: {vm.Contacts.Count}");
+        foreach (var c in vm.Contacts)
+        {
+            System.Diagnostics.Debug.WriteLine($"Contact: {c.Name}");
+        }
+        // AUTO-SELECT the new contact
+        vm.SelectedContact = contact;
+
+        // Force UI refresh
+        vm.RefreshCurrentMessages();
+        // Save to config
+        var config = new IniConfigService();
+        config.SaveContact(contact);
+
+        // Create instance for this contact
+        var newInstance = new InstanceConfig
+        {
+            Name = contactId,
+            LocalIp = "127.0.0.1",
+            LocalPort = port.ToString(),
+            RemoteIp = "127.0.0.1",
+            RemotePort = (port + 1).ToString()
+        };
+        vm.Instances.Add(newInstance);
+        config.SaveInstances(vm.Instances.ToList());
+
+        statusTextBlock.Text = $"Added contact: {name}";
+    }
+
+    private async Task<string?> ShowInputDialog(string title, string prompt)
+    {
+        var dialog = new TextBox { Width = 300 };
+        var stack = new StackPanel { Children = { new TextBlock { Text = prompt, Margin = new Thickness(0, 0, 0, 10) }, dialog } };
+        var window = new Window
+        {
+            Title = title,
+            Content = stack,
+            Width = 350,
+            Height = 150,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        var okButton = new Button { Content = "OK", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center, Margin = new Thickness(0,10,0,0), Width = 80 };
+        okButton.Click += (s, _) => window.Close(dialog.Text);
+        stack.Children.Add(okButton);
+
+        var result = await window.ShowDialog<string?>(this);
+        return result;
+    }
+    private void ContactButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is Contact contact)
+        {
+            var vm = ChatViewModel.Instance;
+            if (vm != null)
+            {
+                vm.SelectedContact = contact;
+                statusTextBlock.Text = $"Chatting with {contact.Name}";
+            }
+        }
     }
     private void GroupChat_Click(object? sender, RoutedEventArgs e)
     {

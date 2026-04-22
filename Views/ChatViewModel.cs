@@ -14,6 +14,13 @@ namespace ChatApplication.Views;
 
 public sealed class ChatViewModel : INotifyPropertyChanged
 {
+    public void AddContact(string name, string instanceId)
+    {
+        var contact = new Contact { Name = name, InstanceId = instanceId };
+        Contacts.Add(contact);
+        var config = new IniConfigService();
+        config.SaveContact(contact);
+    }
     private void AddDebug(string message)
     {
         DebugLines.Add($"[{DateTime.Now:HH:mm:ss}] {message}");
@@ -39,7 +46,6 @@ public sealed class ChatViewModel : INotifyPropertyChanged
                 break;
             }
         }
-
         // If not found (first window or config issue), use first instance
         if (!found && Instances.Count > 0)
             SelectedInstance = Instances[0];
@@ -55,7 +61,7 @@ public sealed class ChatViewModel : INotifyPropertyChanged
     public static ChatViewModel? Instance { get; private set; }
 
     public event PropertyChangedEventHandler? PropertyChanged;
-    private void OnPropertyChanged([CallerMemberName] string? name = null)
+    public void OnPropertyChanged([CallerMemberName] string? name = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
@@ -75,6 +81,35 @@ public sealed class ChatViewModel : INotifyPropertyChanged
                 return Chats[SelectedInstance.Name];
 
             return new ObservableCollection<ChatApplication.Common.ChatMessage>();
+        }
+    }
+    private ObservableCollection<Contact> _contacts = new();
+    public ObservableCollection<Contact> Contacts
+    {
+        get => _contacts;
+        set { _contacts = value; OnPropertyChanged(); }
+    }
+    private Contact? _selectedContact;
+    public Contact? SelectedContact
+    {
+        get => _selectedContact;
+        set
+        {
+            _selectedContact = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(CurrentMessages));
+
+            if (value != null)
+            {
+                foreach (var inst in Instances)
+                {
+                    if (inst.Name == value.InstanceId)
+                    {
+                        SelectedInstance = inst;
+                        break;
+                    }
+                }
+            }
         }
     }
     public ObservableCollection<string> DebugLines { get; } = new();
@@ -100,7 +135,6 @@ public sealed class ChatViewModel : INotifyPropertyChanged
         }
     
     }
-
     public bool IsTcp => selectedProtocol == "TCP";
 
     private InstanceConfig? selectedInstance;
@@ -137,7 +171,7 @@ public sealed class ChatViewModel : INotifyPropertyChanged
         set { connectionStatus = value; OnPropertyChanged(); }
     }
     public Dictionary<string, ObservableCollection<ChatMessage>> Chats { get; } = new();
-
+   
     public ChatViewModel()
     {
         // Set global instance
@@ -159,7 +193,12 @@ public sealed class ChatViewModel : INotifyPropertyChanged
 
         // Keep chats in sync if instances change
         Instances.CollectionChanged += Instances_CollectionChanged;
-
+        // Load contacts
+        var configFile = new IniConfigService();
+        foreach (var contact in configFile.LoadContacts())
+        {
+            Contacts.Add(contact);
+        }
         PilotYesCommand = new RelayCommand(async p =>
         {
             if (p is ChatMessage cm)
@@ -174,6 +213,7 @@ public sealed class ChatViewModel : INotifyPropertyChanged
 
         // Auto-start server on load
         Dispatcher.UIThread.Post(() => _controller.AutoStartServer(), DispatcherPriority.Loaded);
+       
     }
 
     public void StartServer() => _controller.StartServer(selectedProtocol);
@@ -195,10 +235,8 @@ public sealed class ChatViewModel : INotifyPropertyChanged
 
         if (!Chats.ContainsKey(name))
             Chats[name] = new ObservableCollection<ChatMessage>();
-
-
     }
-    
+
     private void Instances_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.NewItems != null)
@@ -210,7 +248,6 @@ public sealed class ChatViewModel : INotifyPropertyChanged
             }
         }
     }
-
     // Simple relay command
     private class RelayCommand : ICommand
     {

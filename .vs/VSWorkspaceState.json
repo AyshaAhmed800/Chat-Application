@@ -2,8 +2,6 @@
   "ExpandedNodes": [
     "",
     "\\Actipro",
-    "\\bin",
-    "\\bin\\Debug",
     "\\Common",
     "\\Controllers",
     "\\Converters",
@@ -11,6 +9,5 @@
     "\\UIForms",
     "\\Views"
   ],
-  "SelectedNode": "\\Views\\ChatView.axaml.cs",
   "PreviewInSolutionExplorer": false
 }

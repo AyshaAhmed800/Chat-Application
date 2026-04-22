@@ -1,7 +1,5 @@
 namespace ChatApplication.Common;
 
-/// <summary>
-/// Represents a single TCP instance configuration.
 /// </summary>
 public sealed class InstanceConfig
 {

@@ -129,26 +129,27 @@
                                                Text="Status : Active" />
                         </StackPanel>
 						<!-- Dynamic Instances from Config.inf -->
-						<ItemsControl x:Name="InstancesListControl" ItemsSource="{Binding Instances}">
+
+						<TextBlock Text="CONTACTS" Margin="10,5" FontSize="12" FontWeight="Bold" Foreground="#888"/>
+
+						<ItemsControl x:Name="ContactsListControl" ItemsSource="{Binding Contacts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,5">
 							<ItemsControl.ItemTemplate>
 								<DataTemplate>
-									<Button Content="{Binding Name}"
-											Command="{Binding DataContext.SelectInstanceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-											CommandParameter="{Binding}"
-											Margin="10,5"
-											Padding="10,8"
-											HorizontalAlignment="Stretch" />
+                                    <Button Content="{Binding Name}"
+                                     Click="ContactButton_Click"
+                                     Tag="{Binding}"
+                                     Margin="10,3" Padding="10,8" HorizontalAlignment="Stretch" /> 
 								</DataTemplate>
 							</ItemsControl.ItemTemplate>
 						</ItemsControl>
-
+						<Button Content="+ Add Contact" Click="AddContact_Click" Margin="10,5" Padding="10,8" />
 						<Separator Margin="10,5" />
-<Button Content="👥 Group Chat (All Instances)" 
+<Button Content="Group Chat (All Instances)" 
         Click="GroupChat_Click"
         Margin="10,5"
         Padding="10,8"
         HorizontalAlignment="Stretch" />
-                        <Button Content="➕ New Instance" Click="NewInstance_Click" Margin="10,15,10,5" Padding="10,8" />
+                        <Button Content="+ New Instance" Click="NewInstance_Click" Margin="10,15,10,5" Padding="10,8" />
                     </StackPanel>
                 </SplitView.Pane>
                 

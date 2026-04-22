@@ -5,9 +5,6 @@ using System.IO;
 using System.Linq;
 namespace ChatApplication.Common;
 
-/// <summary>
-/// Reads and writes application configuration from Config.inf.
-/// </summary>
 public sealed class IniConfigService //Sealed Classes are those classes Which cannot be inherited
 {
     private readonly ConfigParser config;
@@ -28,7 +25,85 @@ public sealed class IniConfigService //Sealed Classes are those classes Which ca
         EnsureValue("App", "InstanceId", "InstanceA");
        
     }
+    public List<Contact> LoadContacts()
+    {
+        var contacts = new List<Contact>();
 
+        if (!File.Exists(ConfigPath))
+            return contacts;
+
+        var lines = File.ReadAllLines(ConfigPath);
+        string currentSection = "";
+        Contact? currentContact = null;
+
+        foreach (var line in lines)
+        {
+            var trimmed = line.Trim();
+
+            if (trimmed.StartsWith("[") && trimmed.EndsWith("]"))
+            {
+                currentSection = trimmed.TrimStart('[').TrimEnd(']');
+                if (currentSection.StartsWith("Contact_"))
+                {
+                    currentContact = new Contact { Name = currentSection.Replace("Contact_", "") };
+                    contacts.Add(currentContact);
+                }
+                else
+                {
+                    currentContact = null;
+                }
+            }
+            else if (currentContact != null && trimmed.Contains("="))
+            {
+                var parts = trimmed.Split('=');
+                string key = parts[0].Trim();
+                string value = parts[1].Trim();
+
+                if (key == "InstanceId") currentContact.InstanceId = value;
+                else if (key == "LocalPort") currentContact.LocalPort = value;
+                else if (key == "IsOnline") currentContact.IsOnline = value == "true";
+            }
+        }
+
+        return contacts;
+    }
+
+    public void SaveContact(Contact contact)
+    {
+        var lines = File.ReadAllLines(ConfigPath).ToList();
+        bool inSection = false;
+        var newLines = new List<string>();
+
+        foreach (var line in lines)
+        {
+            if (line.Trim().StartsWith($"[Contact_{contact.Name}]"))
+            {
+                inSection = true;
+                continue;
+            }
+            if (inSection && line.Trim().StartsWith("["))
+            {
+                inSection = false;
+            }
+            if (!inSection)
+            {
+                newLines.Add(line);
+            }
+        }
+
+        // Add the new contact section
+        newLines.Add($"");
+        newLines.Add($"[Contact_{contact.Name}]");
+        newLines.Add($"Name={contact.Name}");
+        newLines.Add($"InstanceId={contact.InstanceId}");
+        newLines.Add($"LocalPort={contact.LocalPort}");
+        newLines.Add($"IsOnline={contact.IsOnline}");
+
+        File.WriteAllLines(ConfigPath, newLines);
+        System.Diagnostics.Debug.WriteLine($"Saved contact: {contact.Name}");
+    }
+
+    
     private void EnsureValue(string section, string key, string defaultValue)
     {
         var value = config.GetValue(section, key, defaultValue);
@@ -111,8 +186,7 @@ public sealed class IniConfigService //Sealed Classes are those classes Which ca
 
         return list;
     }
-    /// <summary>
-    /// Saves the provided instance configurations to Config.inf.
+    
     /// </summary>
     public void SaveInstances(IEnumerable<InstanceConfig> instances)
     {
